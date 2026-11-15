@@ -5,9 +5,10 @@
 #  [train_data_ratio], warp_factor, batch_size, 
 #  model_type, model_path, 
 #  input_resolution, head_channel,
+#  [early_stopping_patience],
 #  optimizer_name, [freeze_visual], enable_amp
 
-class: blueprint.ml.Trainer
+class: farl.experiments.trainer.EarlyStoppingTrainer
 
 states_dir: $STATES(ARGS['cfg_file'])
 outputs_dir: $OUTPUTS(ARGS['cfg_file'])
@@ -22,6 +23,16 @@ train_dataprocessor:
     augmentations: $PARSE('../augmenters/celebm/train.yaml')
   batch_size: $$batch_size
   randomize: true
+
+val_dataprocessor:
+  class: blueprint.ml.DataProcessor
+  data_src:
+    class: blueprint.ml.DataSource
+    data_path: $BLOB('data/CelebAMaskHQ.val.zip')
+    augmentations: $PARSE('../augmenters/celebm/test.yaml')
+    post_augmentations: $PARSE('../augmenters/celebm/test_post.yaml')
+  batch_size: $$batch_size
+  randomize: false
 
 eval_dataprocessors:
   celebm_test:
@@ -70,6 +81,9 @@ logger:
   - class: blueprint.ml.TensorBoardLogger
 
 enable_amp: $$enable_amp
+val_metric: fg_mean
+val_metric_mode: max
+early_stopping_patience: $ARGS.get('early_stopping_patience', 10)
 max_epoches: 300
 states_save_interval: 20
 eval_interval: 1

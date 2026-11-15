@@ -21,6 +21,7 @@ def generate_launch_yaml(
     num_gpus: int,
     mode: str,
     checkpoint_path: str,
+    early_stopping_patience: int,
     train_data_ratio: float | None = None,
     trainer_config_path: str | None = None,
 ) -> str:
@@ -39,6 +40,8 @@ def generate_launch_yaml(
         raise ValueError("checkpoint path must not be empty")
     if train_data_ratio is not None and not 0 < train_data_ratio <= 1:
         raise ValueError("train data ratio must be greater than 0 and at most 1")
+    if early_stopping_patience < 1:
+        raise ValueError("early stopping patience must be at least 1")
 
     package, trainer = DATASETS[dataset]
     trainer_config_path = trainer_config_path or f"./trainers/{trainer}"
@@ -60,6 +63,7 @@ local_run:
     head_channel=768,
     optimizer_name={optimizer!r},
     freeze_visual={freeze_visual},
+    early_stopping_patience={early_stopping_patience},
     enable_amp=False)
 """
 
@@ -71,6 +75,7 @@ def save_launch_yaml(
     num_gpus: int,
     mode: str,
     checkpoint_path: str,
+    early_stopping_patience: int,
     train_data_ratio: float | None = None,
 ) -> Path:
     if output_path.exists():
@@ -91,6 +96,7 @@ def save_launch_yaml(
             checkpoint_path=checkpoint_path,
             train_data_ratio=train_data_ratio,
             trainer_config_path=relative_trainer_path,
+            early_stopping_patience=early_stopping_patience,
         ),
         encoding="utf-8",
     )
@@ -107,6 +113,7 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--mode", required=True, choices=("finetune", "frozen"))
     parser.add_argument("--checkpoint-path", required=True)
     parser.add_argument("--train-data-ratio", type=float, default=None)
+    parser.add_argument("--early-stopping-patience", required=True, type=int)
     parser.add_argument(
         "--output-path",
         required=True,
@@ -126,6 +133,7 @@ def main() -> None:
         mode=args.mode,
         checkpoint_path=args.checkpoint_path,
         train_data_ratio=args.train_data_ratio,
+        early_stopping_patience=args.early_stopping_patience,
     )
     print(output_path)
 

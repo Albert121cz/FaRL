@@ -29,6 +29,7 @@ class ResourceSpec:
     train_data_ratio: float | None = None
     input_resolution: int = 224
     launch_priority: int = 0
+    early_stopping_patience: int = 10
 
 
 def _parse_args(run_names: list[str], resource_config: Path) -> argparse.Namespace:
@@ -279,6 +280,7 @@ def main() -> None:
                 mode="frozen" if resource_spec.run_type == "frozen" else "finetune",
                 checkpoint_path=str(Path(args.checkpoint_path).resolve()),
                 train_data_ratio=resource_spec.train_data_ratio,
+                early_stopping_patience=resource_spec.early_stopping_patience,
             )
 
             dependency_job_ids = (

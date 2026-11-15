@@ -6,11 +6,12 @@
 #  batch_size, 
 #  model_type, model_path, 
 #  input_resolution, head_channel,
+#  [early_stopping_patience],
 #  optimizer_name, [lr_factor], [freeze_visual], enable_amp
 
 package: farl.experiments.face_alignment
 
-class: blueprint.ml.Trainer
+class: farl.experiments.trainer.EarlyStoppingTrainer
 
 states_dir: $STATES(ARGS['cfg_file'])
 outputs_dir: $OUTPUTS(ARGS['cfg_file'])
@@ -19,7 +20,7 @@ train_dataprocessor:
   class: blueprint.ml.DataProcessor 
   data_src:
     class: blueprint.ml.DataSource
-    data_path: $BLOB('data/AFLW-19.train.zip')
+    data_path: $BLOB('data/AFLW-19.train_from_train.zip')
     random_ratio: $ARGS.get('train_data_ratio', None)
     subset_ids: $ARGS.get('train_subset_ids', None)
     augmentations: 
@@ -28,6 +29,10 @@ train_dataprocessor:
         scale_mu=1.0, warp_factor=0.0)
   batch_size: $$batch_size
   randomize: true
+
+val_dataprocessor:
+  $PARSE('../eval_data/aflw19_test.yaml', 
+    subset='val_from_train', scale_mu=1.0, warp_factor=0.0, batch_size=ARGS['batch_size'])
 
 eval_dataprocessors:
   aflw19_test:
@@ -81,6 +86,9 @@ logger:
   - class: blueprint.ml.TensorBoardLogger
 
 enable_amp: $$enable_amp
+val_metric: diag
+val_metric_mode: min
+early_stopping_patience: $ARGS.get('early_stopping_patience', 10)
 max_epoches: 150
 states_save_interval: 5
 eval_interval: 1
