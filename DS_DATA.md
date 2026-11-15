@@ -83,24 +83,34 @@ Now let's repack all these datasets into uniform formats for efficient reading. 
 python -m farl.datasets.prepare ./blob/data
 ```
 
+The train-derived validation split defaults to 10%.
+
 Finally, we should have the following files under `./blob/data`:
 
 ```
 LaPa.train.zip
+LaPa.val.zip
 LaPa.test.zip
 
 CelebAMaskHQ.train.zip
+CelebAMaskHQ.val.zip
 CelebAMaskHQ.test.zip
 
 AFLW-19.train.zip
+AFLW-19.train_from_train.zip
+AFLW-19.val_from_train.zip
 AFLW-19.test.zip
 AFLW-19.test_frontal.zip
 
 IBUG300W.train.zip
+IBUG300W.train_from_train.zip
+IBUG300W.val_from_train.zip
 IBUG300W.test_common.zip
 IBUG300W.test_challenging.zip
 
 WFLW.train.zip
+WFLW.train_from_train.zip
+WFLW.val_from_train.zip
 WFLW.test_all.zip
 WFLW.test_blur.zip
 WFLW.test_expression.zip
@@ -109,3 +119,9 @@ WFLW.test_largepose.zip
 WFLW.test_makeup.zip
 WFLW.test_occlusion.zip
 ```
+
+The original full training archives are preserved. `*_train_from_train.zip`
+and `*_val_from_train.zip` are reproducibly randomized approximately 90%/10%
+splits of those original training sets, using a fixed seed per dataset and
+grouping by source image where applicable.
+LaPa and CelebAMask-HQ use their native validation splits in `*.val.zip`.
