@@ -120,7 +120,6 @@ def _resolve_path_args(args: argparse.Namespace) -> None:
         "checkpoint_path",
         "configs_dir",
         "blob_root",
-        "temporary_blob_path",
         "resource_config",
         "sbatch_script",
     ):
