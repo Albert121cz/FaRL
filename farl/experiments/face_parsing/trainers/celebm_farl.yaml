@@ -81,6 +81,7 @@ logger:
   - class: blueprint.ml.TensorBoardLogger
 
 enable_amp: $$enable_amp
+compile_networks: $ARGS.get('compile_networks', False)
 val_metric: fg_mean
 val_metric_mode: max
 early_stopping_patience: $ARGS.get('early_stopping_patience', 10)

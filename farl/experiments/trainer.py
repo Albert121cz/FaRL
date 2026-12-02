@@ -78,6 +78,7 @@ class EarlyStoppingTrainer(Trainer):
         num_states_kept: Optional[int] = None,
         max_epoches: Optional[int] = None,
         enable_amp: bool = False,
+        compile_networks: bool = False,
         states_save_interval: int = 1,
         eval_interval: int = 1,
         states_save_extra_steps: List[int] = [],
@@ -112,6 +113,7 @@ class EarlyStoppingTrainer(Trainer):
         if max_epoches is None:
             raise ValueError("max_epoches is required as a hard cap")
 
+        self.compile_networks = compile_networks
         self.val_dataprocessor = val_dataprocessor
         self.val_metric = val_metric
         self.val_metric_mode = val_metric_mode
@@ -142,6 +144,9 @@ class EarlyStoppingTrainer(Trainer):
         self._load_early_stopping_state()
 
         self.task_module.setup_networks(self.networks)
+        if self.compile_networks:
+            for net in self.networks.values():
+                net.compile()
         task_module = nn.parallel.DistributedDataParallel(
             self.task_module.float().cuda(),
             device_ids=[torch.cuda.current_device()],
