@@ -9,6 +9,9 @@ ml unload protobuf-python
 cd "${FARL_REPO_ROOT:?FARL_REPO_ROOT was not provided by the launch script}"
 source "${FARL_VENV:?FARL_VENV was not provided by the launch script}/bin/activate"
 
+job_tmp_dir="/tmp/${USER:?USER is not set}/${SLURM_JOB_ID:?SLURM_JOB_ID is not set}"
+export TORCH_EXTENSIONS_DIR="$job_tmp_dir/torch_extensions"
+
 if [[ $# -ne 2 ]]; then
     echo "Usage: $0 CONFIG_PATH EXPERIMENT_NAME" >&2
     exit 2
