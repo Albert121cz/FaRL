@@ -10,7 +10,7 @@
 > - **Automated launching of all experiments** - `launch-farl-experiments` can be used to run all experiments (on a system with Slurm) from the paper regarding facial parsing/alignment with a single command per pretrained checkpoint.
 > - **Validation splits** - Data preparation creates validation splits (native for LaPa/CelebAMask-HQ, 10% of train grouped by source image for AFLW-19/300W/WFLW), which are used for model selection instead of the test set.
 > - **Early stopping** - `farl.experiments.trainer.EarlyStoppingTrainer` validates every epoch, keeps the best checkpoint, stops after `early_stopping_patience` epochs without improvement and evaluates the test sets only once on the best checkpoint.
-> - **Model compilation in downstream tasks** - Set `compile_networks=True` in the run yaml to compile the networks for faster training (on by default in `generate-launch-yaml`).
+> - **Model compilation in downstream tasks** - Set `compile_blocks=True` in the run yaml to compile the FaRL transformer blocks for faster training (on by default in `generate-launch-yaml`).
 
 # *FaRL* for *Fa*cial *R*epresentation *L*earning
 	
@@ -142,7 +142,7 @@ local_run:
     optimizer_name='refine_backbone', # The optimization method. Should be 'refine_backbone' or 'freeze_backbone'.
     freeze_visual=False, # Set to True to disable gradients for the FaRL visual encoder.
     enable_amp=False, # Whether to enable float16 in downstream training.
-    compile_networks=False) # Set to True to compile the networks with torch.compile.
+    compile_blocks=False) # Set to True to compile the FaRL transformer blocks with torch.compile.
 ```
 
 ## Performance

@@ -65,7 +65,7 @@ local_run:
     freeze_visual={freeze_visual},
     early_stopping_patience={early_stopping_patience},
     enable_amp=False,
-    compile_networks=True)
+    compile_blocks=True)
 """
 
 
