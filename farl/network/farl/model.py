@@ -8,7 +8,7 @@ import torch.nn.functional as F
 from torch import nn
 import torch.utils.checkpoint as checkpoint
 import numpy as np
-from timm.models.layers import trunc_normal_, DropPath
+from timm.models.layers import trunc_normal_
 
 
 class Bottleneck(nn.Module):
@@ -178,6 +178,34 @@ class LayerNorm(nn.Module):
         s = (x - u).pow(2).mean(-1, keepdim=True)
         x = (x - u) / torch.sqrt(s + self.variance_epsilon)
         return self.weight * x.to(pdtype) + self.bias
+
+
+class DropPath(nn.Module):
+    """Drop paths (Stochastic Depth) per sample (when applied in main path of residual blocks).
+
+    Adapted from timm 0.4.12, timm/models/layers/drop.py (https://github.com/rwightman/pytorch-image-models),
+    Copyright 2020 Ross Wightman, licensed under the Apache License 2.0. Changed to:
+    - Mask dim 1, since input is (L, N, ...); masking dim 0 would drop tokens, not samples.
+    - Keep the rate in a non-persistent tensor buffer, not a float: torch.compile recompiles per
+      float value and the DDP optimizer crashes on it. state_dict is unchanged.
+    - Draw the random numbers in float32: bf16 rand has 256 levels, skewing the drop rate.
+    - Drop the `drop_prob == 0` shortcut (a branch on a tensor); rate 0 still returns x unchanged.
+    """
+
+    keep_prob: torch.Tensor
+
+    def __init__(self, drop_prob: float = 0.) -> None:
+        super().__init__()
+        self.register_buffer("keep_prob", torch.tensor(1. - drop_prob), persistent=False)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        if not self.training:
+            return x
+        shape = (1, x.shape[1]) + (1,) * (x.ndim - 2)  # one value per sample, batch is dim 1
+        random_tensor = self.keep_prob + torch.rand(shape, dtype=torch.float32, device=x.device)
+        random_tensor.floor_()  # binarize
+        output = x.div(self.keep_prob) * random_tensor.to(x.dtype)
+        return output
 
 
 class QuickGELU(nn.Module):

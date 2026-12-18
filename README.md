@@ -11,6 +11,7 @@
 > - **Validation splits** - Data preparation creates validation splits (native for LaPa/CelebAMask-HQ, 10% of train grouped by source image for AFLW-19/300W/WFLW), which are used for model selection instead of the test set.
 > - **Early stopping** - `farl.experiments.trainer.EarlyStoppingTrainer` validates every epoch, keeps the best checkpoint, stops after `early_stopping_patience` epochs without improvement and evaluates the test sets only once on the best checkpoint.
 > - **Model compilation in downstream tasks** - Set `compile_blocks=True` in the run yaml to compile the FaRL transformer blocks for faster training (on by default in `generate-launch-yaml`).
+> - **Fixed drop path** - `DropPath` (adapted from timm) now drops whole residual branches per sample instead of per token, works with `torch.compile` under DDP and keeps the correct drop rate in bf16.
 
 # *FaRL* for *Fa*cial *R*epresentation *L*earning
 	
